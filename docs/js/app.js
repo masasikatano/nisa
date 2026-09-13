@@ -81,9 +81,10 @@ function seriesOnLabels(scenarios, labels, field) {
 }
 
 async function main() {
-  const [meta, portfolios] = await Promise.all([
+  const [meta, portfolios, fxScen] = await Promise.all([
     loadJson("data/meta.json"),
     loadJson("data/portfolios.json"),
+    loadJson("data/fx_scenarios.json"),
   ]);
 
   document.getElementById("assumptions").innerHTML = `
@@ -101,12 +102,41 @@ async function main() {
         <td>${yen.format(sm.value)}</td>
         <td>${yen.format(sm.pnl)}</td>
         <td>${pct(sm.returnSinceStart)}</td>
+        <td>${pct(sm.return1y)}</td>
+        <td>${pct(sm.return3y)}</td>
+        <td>${pct(sm.return5y)}</td>
         <td>${pct(sm.cagr)}</td>
         <td>${pct(sm.maxDrawdown)}</td>
         <td>${sm.beta2y == null ? "—" : sm.beta2y.toFixed(2)}</td>
         <td class="left">${weightsText(sm.weights)}</td>
       </tr>`;
     })
+    .join("");
+
+  const fxTable = document.getElementById("fx-scenarios");
+  const rateLabels = fxScen.scenarios[0].results.map((r) =>
+    r.isCurrent ? `現在 ${r.fxRate.toFixed(1)}円` : `${r.fxRate.toFixed(0)}円`
+  );
+  fxTable.querySelector("thead").innerHTML = `<tr><th>シナリオ</th>${rateLabels
+    .map((l) => `<th>${l}</th>`)
+    .join("")}</tr>`;
+  fxTable.querySelector("tbody").innerHTML = fxScen.scenarios
+    .map((s) => {
+      const cells = s.results
+        .map(
+          (r) => `<td>${yen.format(r.value)}<br /><span class="fx-ret">${pct(
+            r.return
+          )}</span></td>`
+        )
+        .join("");
+      return `<tr><td class="left">${s.name}<br /><span class="fx-ret">為替感応度 ${pct(
+        s.fxExposure,
+        0
+      )}</span></td>${cells}</tr>`;
+    })
+    .join("");
+  document.getElementById("fx-notes").innerHTML = fxScen.notes
+    .map((n) => `<li>${n}</li>`)
     .join("");
 
   const labels = downsample(portfolios.scenarios[0].points).map((p) => p.date);

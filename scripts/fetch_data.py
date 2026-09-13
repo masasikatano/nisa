@@ -20,6 +20,16 @@ START_REQUESTED = date(2016, 9, 1)
 INITIAL = 2_400_000.0
 BETA_WINDOW = 480  # ~2 years of common JP/US business days
 
+RECENT_YEARS = (1, 3, 5)
+FX_HORIZON_YEARS = 5
+FX_SCENARIO_RATES = [120.0, 130.0, 140.0, 165.0, 180.0]
+SLEEVE_ANNUAL_GROWTH = {
+    "us_sp500": 0.0,
+    "jp_topix": 0.0,
+    "global_bond": 0.0,
+}
+USD_EXPOSED = {"us_sp500", "global_bond"}
+
 FEE = {
     "us_sp500": 0.000814,
     "jp_topix": 0.001133,
@@ -108,6 +118,25 @@ def _rolling_beta(y: pd.Series, x: pd.Series, window: int) -> pd.Series:
         # intercept OLS: beta = cov(x,y)/var(x)
         cov = np.cov(xx, yy, ddof=1)[0, 1]
         out.iloc[i] = cov / varx
+    return out
+
+
+def _recent_returns(points: list[dict], years: tuple[int, ...]) -> dict[str, float | None]:
+    end_date = datetime.strptime(points[-1]["date"], "%Y-%m-%d").date()
+    out: dict[str, float | None] = {}
+    for y in years:
+        try:
+            target = date(end_date.year - y, end_date.month, end_date.day)
+        except ValueError:  # Feb 29 anchor
+            target = date(end_date.year - y, end_date.month, 28)
+        prior = max(
+            (p for p in points if p["date"] <= target.isoformat()),
+            key=lambda p: p["date"],
+            default=None,
+        )
+        out[f"return{y}y"] = (
+            None if prior is None else points[-1]["value"] / prior["value"] - 1.0
+        )
     return out
 
 
@@ -236,6 +265,7 @@ def main() -> None:
         cagr = (last["value"] / INITIAL) ** (252.0 / n_days) - 1.0 if n_days > 0 else 0.0
         max_dd = float(dd.min())
         latest_beta = last["beta_2y"]
+        recent = _recent_returns(points, RECENT_YEARS)
 
         portfolios.append(
             {
@@ -250,6 +280,7 @@ def main() -> None:
                     "maxDrawdown": max_dd,
                     "beta2y": latest_beta,
                     "weights": last["weights"],
+                    **recent,
                 },
                 "points": points,
             }
@@ -263,6 +294,62 @@ def main() -> None:
     }
     (DOCS_DATA / "portfolios.json").write_text(
         json.dumps(portfolios_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    fx_now = float(usdjpy.loc[end])
+    growth = {
+        sid: (1.0 + SLEEVE_ANNUAL_GROWTH[sid]) ** FX_HORIZON_YEARS
+        for sid in SLEEVE_ANNUAL_GROWTH
+    }
+    fx_scenarios = []
+    for sc in portfolios:
+        value_now = sc["summary"]["value"]
+        weights = sc["initialWeights"]
+        sleeve_now = {sid: value_now * w for sid, w in weights.items()}
+        rates = sorted(set(FX_SCENARIO_RATES) | {round(fx_now, 2)})
+        results = []
+        for rate in rates:
+            future = sum(
+                sv * growth[sid] * (rate / fx_now if sid in USD_EXPOSED else 1.0)
+                for sid, sv in sleeve_now.items()
+            )
+            results.append(
+                {
+                    "fxRate": rate,
+                    "isCurrent": rate == round(fx_now, 2),
+                    "value": future,
+                    "pnl": future - value_now,
+                    "return": future / value_now - 1.0,
+                }
+            )
+        fx_scenarios.append(
+            {
+                "id": sc["id"],
+                "name": sc["name"],
+                "currentValue": value_now,
+                "fxExposure": sum(
+                    weights[sid] for sid in weights if sid in USD_EXPOSED
+                ),
+                "results": results,
+            }
+        )
+    fx_payload = {
+        "asOf": end.strftime("%Y-%m-%d"),
+        "horizonYears": FX_HORIZON_YEARS,
+        "fxNow": fx_now,
+        "fxRates": FX_SCENARIO_RATES,
+        "sleeveAnnualGrowth": SLEEVE_ANNUAL_GROWTH,
+        "usdExposedSleeves": sorted(USD_EXPOSED),
+        "notes": [
+            "感応度分析であり将来予測ではない。資産価格は現水準維持（年率成長 0%）とし、為替のみ変動させた場合の試算。",
+            "為替変動はドル建てスリーブにのみ乗る（乗算: 将来為替 / 現在為替）。円建てスリーブ（TOPIX 相当）は為替の影響を受けない。",
+            "将来為替レートや年率成長は scripts/fetch_data.py の定数で変更可能。",
+        ],
+        "scenarios": fx_scenarios,
+    }
+    (DOCS_DATA / "fx_scenarios.json").write_text(
+        json.dumps(fx_payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 

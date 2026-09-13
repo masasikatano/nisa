@@ -20,7 +20,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/fetch_data.py
 ```
 
-生成物: `docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`。コミットして Pages に載せます。
+生成物: `docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`、`docs/data/fx_scenarios.json`。コミットして Pages に載せます。
 
 ## プロキシ（現行）
 
@@ -33,6 +33,11 @@ python3 -m venv .venv
 TOPIX は公式の配当込み指数そのものではありません。債券は Bloomberg Global Aggregate（米ドルヘッジ）の完全一致ではありません。系列を変えたら `meta.json` と本 README を更新します。補間や黙ったつなぎはしません。
 
 出典は Yahoo Finance。利用条件は Yahoo 側に従います。
+
+## 拡張（2026-09 追加）
+
+- サマリー表に直近期リターン（1年 / 3年 / 5年）を追加。
+- 為替シナリオ（`fx_scenarios.json` + ページの表）: 現在購入した前提で、資産価格は現水準維持・為替のみ変動とした5年後の評価額を、ドル円 120〜180 円の終端レート別に試算。感応度分析であり将来予測ではない。将来レート・年率成長は `scripts/fetch_data.py` の定数（`FX_SCENARIO_RATES` など）で変更する。
 
 ## 免責
 

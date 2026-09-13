@@ -111,6 +111,11 @@ footer {
   color: #d8c9a3;
 }
 
+.fx-ret {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 a {
   color: var(--a);
 }
