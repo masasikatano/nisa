@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NISA 成長投資枠・指数プロキシ・バックテスト</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <h1>NISA 成長投資枠の仮想バックテスト</h1>
+      <p class="lede">
+        <strong>2016-09-01</strong>（休場なら翌共通営業日）に
+        <strong>240万円を一括</strong>し、以降リバランスせず放置。
+        税はゼロ、分配は配当込み指数に織込み済みとみなす。
+        実ファンドではなく<strong>指数／ETF プロキシ＋概算信託報酬</strong>です。
+      </p>
+      <ul class="assumptions" id="assumptions"></ul>
+    </header>
+
+    <section>
+      <h2>サマリー（スナップショット日）</h2>
+      <div class="table-wrap">
+        <table id="summary">
+          <thead>
+            <tr>
+              <th>シナリオ</th>
+              <th>評価額</th>
+              <th>損益</th>
+              <th>開始来</th>
+              <th>年率</th>
+              <th>最大DD</th>
+              <th>2年β</th>
+              <th>構成比</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>評価額</h2>
+      <div class="chart-wrap">
+        <canvas id="chart-value"></canvas>
+      </div>
+    </section>
+    <section>
+      <h2>ドローダウン</h2>
+      <div class="chart-wrap">
+        <canvas id="chart-dd"></canvas>
+      </div>
+    </section>
+    <section>
+      <h2>ローリング2年ベータ（対円建てS&amp;P500配当込み・報酬控除前）</h2>
+      <div class="chart-wrap">
+        <canvas id="chart-beta"></canvas>
+      </div>
+    </section>
+
+    <footer>
+      <p id="meta-line"></p>
+      <p id="cagr-note"></p>
+      <p id="sources"></p>
+      <p class="disclaimer" id="disclaimer"></p>
+    </footer>
+    <script src="js/app.js"></script>
+  </body>
+</html>
