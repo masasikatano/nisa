@@ -1,0 +1,39 @@
+{
+  "fetchedAt": "2026-09-14",
+  "requestedStart": "2006-09-01",
+  "startDate": "2006-09-01",
+  "endDate": "2016-08-31",
+  "initial": 2400000.0,
+  "businessDays": 2493,
+  "betaWindowDays": 480,
+  "cagrNote": "年率 = (終値 / 2,400,000) ^ (252 / 営業日数) - 1。営業日数は開始日を除く共通営業日。",
+  "sources": [
+    {
+      "id": "us_sp500",
+      "proxy": "S&P 500 Total Return (Yahoo ^SP500TR) × USDJPY (Yahoo JPY=X)、信託報酬控除後",
+      "source": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/%5ESP500TR"
+    },
+    {
+      "id": "jp_topix",
+      "proxy": "iShares MSCI Japan ETF (EWJ) × USDJPY。Yahoo の 1306.T が 2009 以前を欠くため 2006 ランのみ使用。TOPIX そのものではない",
+      "source": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/EWJ"
+    },
+    {
+      "id": "global_bond",
+      "proxy": "iShares Core U.S. Aggregate Bond ETF (AGG) × USDJPY。米総合債であり全世界・米ドルヘッジではない",
+      "source": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/AGG"
+    }
+  ],
+  "proxyNotes": [
+    "全期間を実ファンド基準価額ではなく指数／ETF プロキシで通算している。",
+    "信託報酬は現行税込年率を 1/252 で日割り控除。実績報酬・隠れコスト・売買コストは含まない。",
+    "欠損日は点を置かない。リターンは日米（および債券 ETF）の共通営業日のみ。",
+    "1306.T は TOPIX 配当込み指数そのものではない（ETF の分配再投資近似）。",
+    "このランは 2006-09-01〜2016-08-31。債券は AGG（米総合債）、日本株は EWJ（MSCI Japan）。2016 ランとは系列が違う。",
+    "Yahoo の 1306.T は 2009 以前が欠けているため、2006 ランでは EWJ × ドル円を使う。"
+  ],
+  "disclaimer": "本ページは指数を用いた仮想バックテストであり、実ファンドの基準価額・分配実績ではない。記載のファンド名は「相当する指数＋概算信託報酬」の意味である。投資助言、推奨配分、将来リターンの保証ではない。NISA の制度・枠・課税は簡略化している。"
+}

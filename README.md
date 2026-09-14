@@ -20,7 +20,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/fetch_data.py
 ```
 
-生成物: `docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`、`docs/data/fx_scenarios.json`。コミットして Pages に載せます。
+生成物: `docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`、`docs/data/fx_scenarios.json`、および 2006 ランの `docs/data/run_2006/`。コミットして Pages に載せます。
 
 ## プロキシ（現行）
 
@@ -33,6 +33,17 @@ python3 -m venv .venv
 TOPIX は公式の配当込み指数そのものではありません。債券は Bloomberg Global Aggregate（米ドルヘッジ）の完全一致ではありません。系列を変えたら `meta.json` と本 README を更新します。補間や黙ったつなぎはしません。
 
 出典は Yahoo Finance。利用条件は Yahoo 側に従います。
+
+## 期間ラン
+
+ページ上部で切り替えます。計算ルール（240 万一括・税ゼロ・放置・信託報酬控除）は同じです。
+
+| ラン | 期間 | 日本株 | 債券 |
+|------|------|--------|------|
+| 既定 | 2016-09-01〜スナップショット | `1306.T` | `BNDX` × `JPY=X` |
+| 追加 | 2006-09-01〜2016-08-31 | `EWJ` × `JPY=X`（MSCI Japan。Yahoo の 1306.T が 2009 以前欠けるため） | `AGG` × `JPY=X`（米総合債） |
+
+2006 ランと 2016 ランは日本株・債券の系列が違うので、並べて優劣を見ないでください。
 
 ## 拡張（2026-09 追加）
 

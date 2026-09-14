@@ -34,8 +34,11 @@ function downsample(points, maxPoints = 800) {
   return out;
 }
 
+const charts = {};
+
 function lineChart(canvasId, labels, datasets, yTick) {
-  return new Chart(document.getElementById(canvasId), {
+  if (charts[canvasId]) charts[canvasId].destroy();
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
     type: "line",
     data: { labels, datasets },
     options: {
@@ -80,17 +83,17 @@ function seriesOnLabels(scenarios, labels, field) {
   });
 }
 
-async function main() {
-  const [meta, portfolios, fxScen] = await Promise.all([
-    loadJson("data/meta.json"),
-    loadJson("data/portfolios.json"),
-    loadJson("data/fx_scenarios.json"),
-  ]);
+function renderRun(meta, portfolios, fxScen) {
+  const is2006 = meta.requestedStart === "2006-09-01";
+  document.getElementById("lede").innerHTML = is2006
+    ? `<strong>2006-09-01</strong>（休場なら翌共通営業日）に <strong>240万円を一括</strong>し、<strong>2016-08-31</strong>まで放置。債券は <strong>AGG</strong>、日本株は <strong>EWJ</strong>（Yahoo の 1306.T が 2009 以前欠けるため）。2016 ランとは別プロキシです。`
+    : `<strong>2016-09-01</strong>（休場なら翌共通営業日）に <strong>240万円を一括</strong>し、以降リバランスせず放置。債券は <strong>BNDX</strong>。`;
 
   document.getElementById("assumptions").innerHTML = `
     <li>開始（実際）: ${meta.startDate}　終了: ${meta.endDate}　取得日: ${meta.fetchedAt}</li>
     <li>初期額 ${yen.format(meta.initial)}・買ったら放置・NISA 税ゼロの仮想</li>
     <li>ベータ窓: 共通営業日 ${meta.betaWindowDays} 日（足りない期間は null）</li>
+    ${(meta.proxyNotes || []).map((n) => `<li>${n}</li>`).join("")}
   `;
 
   const tbody = document.querySelector("#summary tbody");
@@ -113,31 +116,37 @@ async function main() {
     })
     .join("");
 
-  const fxTable = document.getElementById("fx-scenarios");
-  const rateLabels = fxScen.scenarios[0].results.map((r) =>
-    r.isCurrent ? `現在 ${r.fxRate.toFixed(1)}円` : `${r.fxRate.toFixed(0)}円`
-  );
-  fxTable.querySelector("thead").innerHTML = `<tr><th>シナリオ</th>${rateLabels
-    .map((l) => `<th>${l}</th>`)
-    .join("")}</tr>`;
-  fxTable.querySelector("tbody").innerHTML = fxScen.scenarios
-    .map((s) => {
-      const cells = s.results
-        .map(
-          (r) => `<td>${yen.format(r.value)}<br /><span class="fx-ret">${pct(
-            r.return
-          )}</span></td>`
-        )
-        .join("");
-      return `<tr><td class="left">${s.name}<br /><span class="fx-ret">為替感応度 ${pct(
-        s.fxExposure,
-        0
-      )}</span></td>${cells}</tr>`;
-    })
-    .join("");
-  document.getElementById("fx-notes").innerHTML = fxScen.notes
-    .map((n) => `<li>${n}</li>`)
-    .join("");
+  const fxSection = document.getElementById("fx-section");
+  if (fxScen) {
+    fxSection.hidden = false;
+    const fxTable = document.getElementById("fx-scenarios");
+    const rateLabels = fxScen.scenarios[0].results.map((r) =>
+      r.isCurrent ? `現在 ${r.fxRate.toFixed(1)}円` : `${r.fxRate.toFixed(0)}円`
+    );
+    fxTable.querySelector("thead").innerHTML = `<tr><th>シナリオ</th>${rateLabels
+      .map((l) => `<th>${l}</th>`)
+      .join("")}</tr>`;
+    fxTable.querySelector("tbody").innerHTML = fxScen.scenarios
+      .map((s) => {
+        const cells = s.results
+          .map(
+            (r) => `<td>${yen.format(r.value)}<br /><span class="fx-ret">${pct(
+              r.return
+            )}</span></td>`
+          )
+          .join("");
+        return `<tr><td class="left">${s.name}<br /><span class="fx-ret">為替感応度 ${pct(
+          s.fxExposure,
+          0
+        )}</span></td>${cells}</tr>`;
+      })
+      .join("");
+    document.getElementById("fx-notes").innerHTML = fxScen.notes
+      .map((n) => `<li>${n}</li>`)
+      .join("");
+  } else {
+    fxSection.hidden = true;
+  }
 
   const labels = downsample(portfolios.scenarios[0].points).map((p) => p.date);
   const betaLabels = downsample(
@@ -170,6 +179,32 @@ async function main() {
     .map((s) => `${s.id}: ${s.proxy}（<a href="${s.url}">${s.source}</a>）`)
     .join("<br>");
   document.getElementById("disclaimer").textContent = meta.disclaimer;
+}
+
+async function main() {
+  const [meta2016, port2016, fxScen, meta2006, port2006] = await Promise.all([
+    loadJson("data/meta.json"),
+    loadJson("data/portfolios.json"),
+    loadJson("data/fx_scenarios.json"),
+    loadJson("data/run_2006/meta.json"),
+    loadJson("data/run_2006/portfolios.json"),
+  ]);
+
+  const runs = {
+    2016: { meta: meta2016, portfolios: port2016, fx: fxScen },
+    2006: { meta: meta2006, portfolios: port2006, fx: null },
+  };
+
+  renderRun(meta2016, port2016, fxScen);
+
+  document.querySelectorAll(".period-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const run = runs[btn.dataset.run];
+      renderRun(run.meta, run.portfolios, run.fx);
+    });
+  });
 }
 
 main().catch((err) => {

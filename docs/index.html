@@ -10,12 +10,19 @@
   <body>
     <header class="hero">
       <h1>NISA 成長投資枠の仮想バックテスト</h1>
-      <p class="lede">
-        <strong>2016-09-01</strong>（休場なら翌共通営業日）に
+      <p class="lede" id="lede">
         <strong>240万円を一括</strong>し、以降リバランスせず放置。
         税はゼロ、分配は配当込み指数に織込み済みとみなす。
         実ファンドではなく<strong>指数／ETF プロキシ＋概算信託報酬</strong>です。
       </p>
+      <div class="period-switch" role="tablist" aria-label="シミュレーション期間">
+        <button type="button" class="period-btn active" data-run="2016">
+          2016-09-01〜現在（債券 BNDX）
+        </button>
+        <button type="button" class="period-btn" data-run="2006">
+          2006-09-01〜2016-08-31（AGG / EWJ）
+        </button>
+      </div>
       <ul class="assumptions" id="assumptions"></ul>
     </header>
 
@@ -62,7 +69,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="fx-section">
       <h2>為替シナリオ（今後5年・感応度分析）</h2>
       <p class="lede">
         現時点で購入した前提。資産価格は現水準維持とし、<strong>為替のみが変動した場合</strong>の5年後の評価額。
