@@ -12,15 +12,13 @@ python3 -m http.server -d docs 8000
 
 ## データを更新する
 
-閲覧時に外部 API は呼びません。更新は手動です。
+閲覧時に外部 API は呼びません。更新は手動です。`nisa-data-update` skill に沿って進めます。
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/fetch_data.py
 ```
 
-生成物: `docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`、`docs/data/fx_scenarios.json`、および 2006 ランの `docs/data/run_2006/`。コミットして Pages に載せます。
+詳細な手順・整合性チェック・表示確認は skill を参照してください。生成物（`docs/data/meta.json`、`docs/data/series/*.json`、`docs/data/portfolios.json`、`docs/data/fx_scenarios.json`、および 2006 ランの `docs/data/run_2006/`）をコミットして Pages に載せます。
 
 ## プロキシ（現行）
 
@@ -44,6 +42,8 @@ TOPIX は公式の配当込み指数そのものではありません。債券�
 | 追加 | 2006-09-01〜2016-08-31 | `EWJ` × `JPY=X`（MSCI Japan。Yahoo の 1306.T が 2009 以前欠けるため） | `AGG` × `JPY=X`（米総合債） |
 
 2006 ランと 2016 ランは日本株・債券の系列が違うので、並べて優劣を見ないでください。
+
+2006 ランはリーマンショックを含む過去10年間の参照用です。240 万円から見た10年後の目安は、A. S&P500 相当 100% が約 429 万円（年率約 6.05%）、B. 50/50 が約 322 万円（約 3.0%）、C. 3ファンドが約 323 万円（約 3.06%）です。
 
 ## 拡張（2026-09 追加）
 
